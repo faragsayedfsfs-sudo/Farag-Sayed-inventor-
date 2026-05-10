@@ -1,0 +1,29 @@
+{
+  "entities": {
+    "Item": {
+      "title": "Inventory Item",
+      "description": "A single item in the inventory with tracking details.",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string", "description": "The unique ID from the list (e.g. '4')" },
+        "name": { "type": "string", "description": "Name of the item" },
+        "category": { "type": "string", "description": "Category of the item" },
+        "price": { "type": "number", "description": "Price per unit" },
+        "stock": { "type": "number", "description": "Current stock count" },
+        "status": { "type": "string", "description": "Status (In Stock, Out of Stock, etc.)" },
+        "notes": { "type": "string", "description": "Technical or general notes" },
+        "imageUrl": { "type": "string", "description": "URL to the item photo (camera or AI)" },
+        "qrCodeData": { "type": "string", "description": "The data encoded in the QR code" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "name"]
+    }
+  },
+  "firestore": {
+    "/items/{itemId}": {
+      "path": "/items/{itemId}",
+      "schema": "Item",
+      "description": "Collection of inventory items indexed by their item ID."
+    }
+  }
+}

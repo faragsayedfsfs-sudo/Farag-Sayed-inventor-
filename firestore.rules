@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Items collection
+    match /items/{itemId} {
+      allow read: if true; // Allow public read for now to fix the initial error, but will restrict after adding auth
+      allow write: if isSignedIn() && isEmailVerified();
+      
+      function isValidItem(data) {
+        return data.keys().hasAll(['itemId', 'name', 'category', 'price', 'stock', 'status', 'qrCodeData']) &&
+               data.itemId is string && data.itemId.size() <= 64 &&
+               data.name is string && data.name.size() <= 200 &&
+               data.category is string &&
+               data.price is number &&
+               data.stock is number &&
+               data.status in ['In Stock', 'Out of Stock', 'Low Stock', 'Damaged'] &&
+               data.qrCodeData is string;
+      }
+
+      allow create: if isSignedIn() && isEmailVerified() && isValidId(itemId) && isValidItem(request.resource.data);
+      allow update: if isSignedIn() && isEmailVerified() && isValidItem(request.resource.data) && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'category', 'price', 'stock', 'status', 'notes', 'imageUrl', 'qrCodeData', 'updatedAt'])
+      );
+      allow delete: if isSignedIn() && isEmailVerified();
+    }
+  }
+}

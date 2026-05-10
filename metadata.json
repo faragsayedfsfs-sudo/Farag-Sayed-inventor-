@@ -1,0 +1,12 @@
+{
+  "name": "Smart Stock Inventory",
+  "description": "Mobile-friendly inventory system with QR code generation, AI-enhanced item profiles, and real-time stock tracking.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "inventory_management",
+    "qr_scanning",
+    "data_export"
+  ]
+}
